@@ -111,7 +111,7 @@
       flex-wrap: nowrap;
     }
 
-    .brand {
+    main,footer{position:relative;z-index:1;}.brand>span{min-width:0;overflow:hidden;}.brand {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -2012,7 +2012,7 @@
       letter-spacing: 0.5px;
     }
 
-    #bg-3d-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    #bg-3d-canvas { opacity: 0.8; position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
   </style>
   <!-- Vercel Web Analytics -->
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
@@ -4316,5 +4316,77 @@
     renderFilters();
     renderServices();
   </script>
+<script>
+(() => {
+const c = document.getElementById("bg-3d-canvas");
+if (!c) return;
+const x = c.getContext("2d");
+if (!x) return;
+const red=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let w=0,h=0,d=1,raf=0,run=true;
+function rs(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
+c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);}
+rs();addEventListener("resize",rs,{passive:true});
+const rings=Array.from({length:16},(_,i)=>({z:(i/16)*10+.15,hud:i%3===0,p:Math.random()*6.28}));
+const pts=Array.from({length:64},()=>({x:(Math.random()-.5)*2.4,y:(Math.random()-.5)*1.8,z:Math.random()*10+.2,s:Math.random()*1.8+.7,v:Math.random()*.6+.4}));
+function proj(px,py,pz,cx,cy,sc){const f=sc/Math.max(pz,.12);return[cx+px*f,cy+py*f,f];}
+function draw(t){const cx=w*.5,cy=h*.46,sc=Math.min(w,h)*.58;
+x.fillStyle="#030407";x.fillRect(0,0,w,h);
+const cg=x.createRadialGradient(cx,cy,4,cx,cy,Math.max(w,h)*.55);
+cg.addColorStop(0,"rgba(240,212,148,.16)");cg.addColorStop(.3,"rgba(199,164,106,.06)");
+cg.addColorStop(1,"rgba(3,4,7,.92)");x.fillStyle=cg;x.fillRect(0,0,w,h);
+for(let b=0;b<6;b++){const a=b*1.0472+t*.06,ln=Math.max(w,h)*.85;
+const g=x.createLinearGradient(cx,cy,cx+Math.cos(a)*ln,cy+Math.sin(a)*ln);
+g.addColorStop(0,"rgba(240,212,148,.055)");g.addColorStop(1,"rgba(0,0,0,0)");
+x.fillStyle=g;x.beginPath();x.moveTo(cx,cy);
+x.lineTo(cx+Math.cos(a-.09)*ln,cy+Math.sin(a-.09)*ln);
+x.lineTo(cx+Math.cos(a+.09)*ln,cy+Math.sin(a+.09)*ln);x.closePath();x.fill();}
+const hw=1.45,hh=.95,zn=.28,zf=10.5;x.lineWidth=1;
+for(let i=-10;i<=10;i++){const gx=(i/10)*hw;
+for(const gy of[-hh,hh]){const[x1,y1]=proj(gx,gy,zf,cx,cy,sc);
+const[x2,y2]=proj(gx,gy,zn,cx,cy,sc);
+const lg=x.createLinearGradient(x1,y1,x2,y2);
+lg.addColorStop(0,"rgba(138,106,53,.04)");lg.addColorStop(1,"rgba(240,212,148,.34)");
+x.strokeStyle=lg;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();}}
+for(let j=-5;j<=5;j++){const gy=(j/6)*hh;
+for(const gx of[-hw,hw]){const[x1,y1]=proj(gx,gy,zf,cx,cy,sc);
+const[x2,y2]=proj(gx,gy,zn,cx,cy,sc);
+const lg=x.createLinearGradient(x1,y1,x2,y2);lg.addColorStop(0,"rgba(138,106,53,.03)");
+lg.addColorStop(1,"rgba(240,212,148,.26)");
+x.strokeStyle=lg;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();}}
+for(const r of rings){const dn=1-Math.min(Math.max((r.z-zn)/(zf-zn),0),1);
+const al=Math.sin(dn*3.1416)*.55;if(al<=.01)continue;
+const[x1,y1]=proj(-hw,-hh,r.z,cx,cy,sc);const[x2,y2]=proj(hw,hh,r.z,cx,cy,sc);
+const rw=x2-x1,rh=y2-y1;x.strokeStyle="rgba(199,164,106,"+(al*.52).toFixed(3)+")";
+x.lineWidth=r.hud?1.35:.9;x.strokeRect(x1,y1,rw,rh);
+if(r.hud&&rw>36){const b=Math.min(rw,rh)*.12;
+x.strokeStyle="rgba(240,212,148,"+(al*(.68+.22*Math.sin(t*2.2+r.p))).toFixed(3)+")";
+x.lineWidth=1.8;x.beginPath();x.moveTo(x1,y1+b);x.lineTo(x1,y1);x.lineTo(x1+b,y1);
+x.moveTo(x2-b,y1);x.lineTo(x2,y1);x.lineTo(x2,y1+b);
+x.moveTo(x2,y2-b);x.lineTo(x2,y2);x.lineTo(x2-b,y2);
+x.moveTo(x1+b,y2);x.lineTo(x1,y2);x.lineTo(x1,y2-b);x.stroke();}}
+const rr=Math.min(w,h)*.065;x.save();x.translate(cx,cy);x.rotate(t*.18);
+x.strokeStyle="rgba(240,212,148,.24)";x.lineWidth=1.1;
+for(let a=0;a<4;a++){const a0=a*1.5708+.2;x.beginPath();x.arc(0,0,rr,a0,a0+1.17);x.stroke();}
+x.restore();
+for(const p of pts){const[px,py,pf]=proj(p.x,p.y,p.z,cx,cy,sc);
+if(px<-10||px>w+10||py<-10||py>h+10)continue;
+const dn=1-Math.min(Math.max((p.z-zn)/(zf-zn),0),1);
+const pa=Math.sin(dn*3.1416)*.78,rd=Math.max(.6,p.s*Math.min(pf*.0045,2.2));
+x.fillStyle="rgba(240,212,148,"+pa.toFixed(3)+")";x.beginPath();x.arc(px,py,rd,0,6.2832);x.fill();}
+const vg=x.createRadialGradient(cx,cy,Math.min(w,h)*.22,cx,cy,Math.max(w,h)*.72);
+vg.addColorStop(0,"rgba(3,4,7,.05)");vg.addColorStop(1,"rgba(3,4,7,.82)");
+x.fillStyle=vg;x.fillRect(0,0,w,h);}
+let last=performance.now();function loop(now){if(!run)return;
+const dt=Math.min((now-last)/1000,.05);last=now;
+for(const r of rings){r.z-=dt*1.45;if(r.z<.28)r.z+=10.22;}
+for(const p of pts){p.z-=dt*(1.2+p.v*1.4);
+if(p.z<.25){p.z=10.2;p.x=(Math.random()-.5)*2.4;p.y=(Math.random()-.5)*1.8;}}
+draw(now*.001);raf=requestAnimationFrame(loop);}
+if(red){draw(0);}else{raf=requestAnimationFrame(loop);
+document.addEventListener("visibilitychange",()=>{run=!document.hidden;
+if(run){last=performance.now();raf=requestAnimationFrame(loop);}else cancelAnimationFrame(raf);});}
+})();
+</script>
 </body>
 </html>
