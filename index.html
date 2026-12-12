@@ -433,39 +433,26 @@
       text-align: center;
       animation: heroFloat 5.5s ease-in-out infinite;
     }
-
-    .hero-house-3d {
-      width: 112px;
-      height: 92px;
-      margin: 0 auto 16px;
-      position: relative;
-      background: linear-gradient(145deg, #f5dca0, #b5893f);
-      clip-path: polygon(0 32%, 50% 0, 100% 32%, 100% 100%, 0 100%);
-      filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.65));
-      transform: translateZ(28px);
-    }
-
-    .hero-house-3d::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      height: 36px;
-      background: linear-gradient(120deg, #fff2cc, #c7a46a);
-      clip-path: polygon(50% 0, 100% 72%, 50% 100%, 0 72%);
-    }
-
-    .hero-house-3d::after {
-      content: '';
-      position: absolute;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 28px;
-      height: 34px;
-      border-radius: 4px 4px 0 0;
-      background: #0c1018;
-      border: 2px solid #f0d494;
-    }
+    .hero-showcase-3d{position:relative;width:100%;height:235px;margin:0 auto 18px;
+padding:10px 10px 38px;border-radius:16px;border:1px solid rgba(212,175,55,0.28);
+background:radial-gradient(circle at 50% 40%,rgba(212,175,55,0.14),rgba(8,12,22,0.92));
+box-shadow:inset 0 0 28px rgba(0,0,0,0.55),0 14px 32px rgba(0,0,0,0.45);perspective:800px;
+transform-style:preserve-3d;transform:translateZ(22px);overflow:hidden;}
+.hero-showcase-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;width:100%;height:100%;
+transform-style:preserve-3d;transform:rotateX(8deg) rotateY(-5deg);transition:transform 0.25s ease-out;}
+.hero-showcase-tile{position:relative;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);
+background:#0d1322;cursor:pointer;padding:0;transform-style:preserve-3d;
+transition:transform 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease;}
+.hero-showcase-tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+.hero-showcase-tile:hover,.hero-showcase-tile.is-active{transform:translateZ(26px) scale(1.35);z-index:10;
+border-color:rgba(244,210,106,0.95);box-shadow:0 8px 20px rgba(0,0,0,0.65),0 0 12px rgba(212,175,55,0.45);}
+.hero-showcase-caption{position:absolute;left:10px;right:10px;bottom:8px;height:24px;display:flex;
+align-items:center;justify-content:center;gap:7px;padding:0 10px;border-radius:999px;
+background:rgba(9,13,24,0.88);border:1px solid rgba(212,175,55,0.35);color:#f4d26a;
+font-size:0.74rem;font-weight:600;letter-spacing:0.02em;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis;pointer-events:none;transform:translateZ(30px);}
+.hero-showcase-dot{width:6px;height:6px;border-radius:50%;background:#f4d26a;
+box-shadow:0 0 8px #f4d26a;flex-shrink:0;}
 
     .hero-cube-card h3 {
       font-size: 1rem;
@@ -2090,7 +2077,10 @@
           <div class="orbit-ring"></div>
           <div class="orbit-ring inner"></div>
           <div class="hero-cube-card" id="hero-cube">
-            <div class="hero-house-3d" aria-hidden="true"></div>
+            <div class="hero-showcase-3d" id="hero-showcase-3d" aria-label="Interactive 3D showcase of all services">
+<div class="hero-showcase-grid" id="hero-showcase-grid"></div>
+<div class="hero-showcase-caption"><span class="hero-showcase-dot"></span>
+<span id="hero-showcase-label">All Services · Hover or click any tile</span></div></div>
             <h3>Global Technology Service Centre</h3>
             <p>Interactive 3D Service Catalogue · Verified Offerings</p>
           </div>
@@ -4288,7 +4278,38 @@
       `).join("");
     }
 
-    renderHeaderAndFooter();
+  (function(){const g=document.getElementById("hero-showcase-grid");
+const l=document.getElementById("hero-showcase-label");
+const w=document.getElementById("hero-showcase-3d");
+if(!g||typeof IMG_MAP!=="object")return;const m=new Map();
+if(typeof SERVICES!=="undefined")SERVICES.forEach(s=>{
+if(s&&s.image&&!m.has(s.image))m.set(s.image,s);});
+const fmt=k=>k.replace(/^(corp|repo)_/,"").replace(/_/g," ");
+const entries=Object.entries(IMG_MAP).filter(([,v])=>v);
+const tiles=[];let idx=0,hov=false;
+const setAct=i=>{tiles.forEach((t,k)=>
+t.classList.toggle("is-active",k===i));
+if(tiles[i]&&l)l.textContent=tiles[i].dataset.label;};
+entries.forEach(([k,src],i)=>{const s=m.get(src);
+const lbl=s?(s.title+" · "+s.category):fmt(k);
+const b=document.createElement("button");b.type="button";
+b.className="hero-showcase-tile";b.dataset.label=lbl;b.title=lbl;
+const im=document.createElement("img");im.src=src;im.alt=lbl;
+b.appendChild(im);b.onmouseenter=()=>{hov=true;idx=i;setAct(i);};
+b.onfocus=b.onmouseenter;b.onclick=()=>{if(s)
+openServiceDetail(s.id);else location.hash="#catalog";};
+g.appendChild(b);tiles.push(b);});
+if(tiles.length){setAct(0);if(w){
+w.onmouseleave=()=>{hov=false;g.style.transform="";};
+w.onmousemove=e=>{const r=w.getBoundingClientRect();
+const ry=((e.clientX-r.left)/r.width-0.5)*16;
+const rx=(0.5-(e.clientY-r.top)/r.height)*14;
+g.style.transform="rotateX("+(8+rx).toFixed(1)+"deg) "+
+"rotateY("+(-5+ry).toFixed(1)+"deg)";};}
+setInterval(()=>{if(!hov){idx=(idx+1)%tiles.length;
+setAct(idx);}},2400);}})();
+
+  renderHeaderAndFooter();
     renderFilters();
     renderServices();
   </script>
