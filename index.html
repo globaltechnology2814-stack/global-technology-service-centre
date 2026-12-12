@@ -445,7 +445,6 @@
 .hero-showcase-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:28px;height:28px;border-radius:50%;border:1px solid rgba(244,210,106,0.45);background:rgba(8,12,22,0.75);color:#f4d26a;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0.82;transition:opacity 0.25s ease,background 0.25s ease,transform 0.25s ease;}
 .hero-showcase-nav:hover{opacity:1;background:rgba(212,175,55,0.24);transform:translateY(-50%) scale(1.08);}
 .hero-showcase-prev{left:8px;}.hero-showcase-next{right:8px;}
-.hero-showcase-counter{position:absolute;top:8px;right:10px;z-index:4;padding:2px 8px;border-radius:999px;background:rgba(8,12,22,0.78);border:1px solid rgba(244,210,106,0.38);color:#f4d26a;font-size:0.68rem;font-weight:700;letter-spacing:0.04em;pointer-events:none;}
 .hero-showcase-caption{margin:10px auto 0;padding:5px 12px;border-radius:999px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.35);display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.75rem;color:#f4d26a;font-weight:700;letter-spacing:0.03em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background 0.25s ease,border-color 0.25s ease;}
 .hero-showcase-caption:hover{background:rgba(212,175,55,0.2);border-color:rgba(244,210,106,0.65);}
 .hero-showcase-dot{width:7px;height:7px;border-radius:50%;background:#f4d26a;box-shadow:0 0 8px #f4d26a;flex-shrink:0;}
@@ -2076,7 +2075,7 @@
           <div class="orbit-ring inner"></div>
           <div class="hero-cube-card" id="hero-cube">
             <div class="hero-showcase-3d" id="hero-showcase-3d" aria-label="Interactive 3D showcase of all services">
-<div class="hero-showcase-stage" id="hero-showcase-stage"><div class="hero-showcase-slides" id="hero-showcase-slides"></div><button type="button" class="hero-showcase-nav hero-showcase-prev" id="hero-showcase-prev" aria-label="Previous service">&#8249;</button><button type="button" class="hero-showcase-nav hero-showcase-next" id="hero-showcase-next" aria-label="Next service">&#8250;</button><span class="hero-showcase-counter" id="hero-showcase-counter"></span></div>
+<div class="hero-showcase-stage" id="hero-showcase-stage"><div class="hero-showcase-slides" id="hero-showcase-slides"></div><button type="button" class="hero-showcase-nav hero-showcase-prev" id="hero-showcase-prev" aria-label="Previous service">&#8249;</button><button type="button" class="hero-showcase-nav hero-showcase-next" id="hero-showcase-next" aria-label="Next service">&#8250;</button></div>
 <div class="hero-showcase-caption" id="hero-showcase-caption"><span class="hero-showcase-dot"></span>
 <span id="hero-showcase-label">All Services · Hover or click any tile</span></div></div>
             <h3>Global Technology Service Centre</h3>
@@ -4281,8 +4280,7 @@
     const sl=document.getElementById("hero-showcase-slides");
     const l=document.getElementById("hero-showcase-label");
     const cap=document.getElementById("hero-showcase-caption");
-    const c=document.getElementById("hero-showcase-counter");
-    const prev=document.getElementById("hero-showcase-prev");
+      const prev=document.getElementById("hero-showcase-prev");
     const next=document.getElementById("hero-showcase-next");
     const w=document.getElementById("hero-showcase-3d");
     if(!st||!sl||typeof IMG_MAP!=="object")return;const m=new Map();
@@ -4297,7 +4295,7 @@
     idx=(i+slides.length)%slides.length;
     slides.forEach((o,k)=>o.el.classList.toggle("is-active",k===idx));
     if(l)l.textContent=slides[idx].lbl;
-    if(c)c.textContent=(idx+1)+" / "+slides.length;};
+    };
     entries.forEach(([k,src])=>{const s=m.get(src);
     const lbl=s?(s.title+" · "+s.category):fmt(k);
     const b=document.createElement("button");b.type="button";
