@@ -26,7 +26,7 @@
     "alternateName": "globaltechnologyservicecentre.com",
     "url": "https://www.globaltechnologyservicecentre.com/",
     "telephone": "08048061672",
-    "email": "email.global@globaltechnologyservicecentre.com",
+    "email": "global@globaltechnologyservicecentre.com",
     "contactPoint": [
       {
         "@type": "ContactPoint",
@@ -2171,14 +2171,16 @@
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
             <a class="btn-3d btn-obsidian" href="tel:08048061672">Call 08048061672</a>
-            <a class="btn-3d btn-obsidian" href="mailto:email.global@globaltechnologyservicecentre.com?subject=Service%20Enquiry%20-%20Global%20Technology%20Service%20Centre">Email Enquiry ↗</a>
+            <a class="btn-3d btn-obsidian" href="mailto:global@globaltechnologyservicecentre.com?subject=Service%20Enquiry%20-%20Global%20Technology%20Service%20Centre">Email Enquiry ↗</a>
           </div>
           <p style="font-size:0.8rem;color:var(--muted);">24/7 IVR Support: 08048061672</p>
         </div>
 
-        <form class="booking-form" id="appointment-form" action="https://formspree.io/f/xppdwwab" method="POST">
+        <form class="booking-form" id="appointment-form" action="https://formsubmit.co/global@globaltechnologyservicecentre.com" method="POST">
           <input type="hidden" name="_subject" value="New website service inquiry - Global Technology Service Centre" />
-          <input type="hidden" name="_cc" value="email.global@globaltechnologyservicecentre.com" />
+          <input type="hidden" name="_cc" value="global@globaltechnologyservicecentre.com" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="_template" value="table" />
           <label>Service
             <select id="booking-service" name="service" required></select>
           </label>
@@ -2225,7 +2227,7 @@
           </label>
           <p class="form-status" id="booking-status" role="status" aria-live="polite"></p>
           <div class="form-actions">
-            <span class="form-note">Submitting sends your request to <a href="mailto:email.global@globaltechnologyservicecentre.com" style="color:var(--gold-bright);">email.global@globaltechnologyservicecentre.com</a>.</span>
+            <span class="form-note">Submitting sends your request to <a href="mailto:global@globaltechnologyservicecentre.com" style="color:var(--gold-bright);">global@globaltechnologyservicecentre.com</a>.</span>
             <button class="btn-3d btn-gold" type="submit">Send inquiry</button>
           </div>
         </form>
@@ -2250,7 +2252,7 @@
       <div><span>Global Technology Service Centre</span><div style="margin-top:4px;color:#fff;font-weight:700;"><span id="owner-access-btn" style="cursor:default;">Copyright © 2026. All rights reserved</span></div></div>
       <span class="footer-links">
           <a href="tel:08048061672">08048061672</a> ·
-          <a href="mailto:email.global@globaltechnologyservicecentre.com">email.global@globaltechnologyservicecentre.com</a>
+          <a href="mailto:global@globaltechnologyservicecentre.com">global@globaltechnologyservicecentre.com</a>
         </span>
     </div>
   </footer>
@@ -2263,9 +2265,11 @@
       <p>Tell us how to reach you and what service you need.</p>
     </div>
     <div class="popup-body">
-      <form class="popup-form" id="popup-form" action="https://formspree.io/f/xppdwwab" method="POST">
+      <form class="popup-form" id="popup-form" action="https://formsubmit.co/global@globaltechnologyservicecentre.com" method="POST">
         <input type="hidden" name="_subject" value="New callback request - Global Technology Service Centre" />
-        <input type="hidden" name="_cc" value="email.global@globaltechnologyservicecentre.com" />
+        <input type="hidden" name="_cc" value="global@globaltechnologyservicecentre.com" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="_template" value="table" />
         <label>Your name
           <input name="name" autocomplete="name" maxlength="100" required />
         </label>
@@ -2310,7 +2314,7 @@
           <input type="checkbox" name="contact_consent" value="yes" required />
           <span>I agree that the business may contact me about this inquiry.</span>
         </label>
-        <p class="privacy-note">Enquiries are sent to <a href="mailto:email.global@globaltechnologyservicecentre.com" style="color:var(--gold-bright);">email.global@globaltechnologyservicecentre.com</a> and used solely to respond to this inquiry.</p>
+        <p class="privacy-note">Enquiries are sent to <a href="mailto:global@globaltechnologyservicecentre.com" style="color:var(--gold-bright);">global@globaltechnologyservicecentre.com</a> and used solely to respond to this inquiry.</p>
         <p class="popup-status" id="popup-status" role="status" aria-live="polite"></p>
         <div class="popup-actions">
           <button class="btn-3d btn-gold" type="submit">Send callback request</button>
@@ -3428,7 +3432,7 @@
     document.getElementById('skip-inquiry-btn').addEventListener('click', closeInquiry);
     dialog.addEventListener('click', e => { if (e.target === dialog) closeInquiry(); });
 
-    // Formspree Submissions
+    // FormSubmit Submissions
     const popupForm = document.getElementById('popup-form');
     const bookingForm = document.getElementById('appointment-form');
     for (const form of [popupForm, bookingForm]) {
@@ -3443,7 +3447,8 @@
         status.classList.remove('error');
         status.textContent = 'Submitting your inquiry…';
         try {
-          const response = await fetch(form.action, {
+          const endpoint = form.action.includes("formsubmit.co/") && !form.action.includes("/ajax/") ? form.action.replace("formsubmit.co/", "formsubmit.co/ajax/") : form.action;
+          const response = await fetch(endpoint, {
             method: 'POST',
             body: new FormData(form),
             headers: { Accept: 'application/json' }
@@ -4013,11 +4018,13 @@
       try {
         const fd = new FormData();
         fd.append('_subject', `New GTSC AI Assistant Lead - ${aiState.service}`);
-        fd.append('_cc', 'email.global@globaltechnologyservicecentre.com');
+        fd.append('_cc', 'global@globaltechnologyservicecentre.com');
+            fd.append('_captcha', 'false');
+            fd.append('_template', 'table');
         fd.append('name', aiState.name);
         fd.append('email', aiState.email);
         fd.append('service', aiState.service);
-        await fetch('https://formspree.io/f/xppdwwab', {
+        await fetch('https://formsubmit.co/ajax/global@globaltechnologyservicecentre.com', {
           method: 'POST',
           body: fd,
           headers: { Accept: 'application/json' }
@@ -4042,7 +4049,7 @@
 
       if (!isAfterIntake && /\b(contact|phone|call|number|whatsapp|email|reach|ivr)\b/.test(q)) {
         appendAiMessage('bot',
-          'You can reach Global Technology Service Centre 24/7:\n• IVR Call: 08048061672\n• Email: email.global@globaltechnologyservicecentre.com',
+          'You can reach Global Technology Service Centre 24/7:\n• IVR Call: 08048061672\n• Email: global@globaltechnologyservicecentre.com',
           [{ label: 'Call 08048061672', href: 'tel:08048061672' }]
         );
         return;
