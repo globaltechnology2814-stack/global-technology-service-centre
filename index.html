@@ -433,26 +433,24 @@
       text-align: center;
       animation: heroFloat 5.5s ease-in-out infinite;
     }
-    .hero-showcase-3d{position:relative;width:100%;height:235px;margin:0 auto 18px;
-padding:10px 10px 38px;border-radius:16px;border:1px solid rgba(212,175,55,0.28);
-background:radial-gradient(circle at 50% 40%,rgba(212,175,55,0.14),rgba(8,12,22,0.92));
-box-shadow:inset 0 0 28px rgba(0,0,0,0.55),0 14px 32px rgba(0,0,0,0.45);perspective:800px;
-transform-style:preserve-3d;transform:translateZ(22px);overflow:hidden;}
-.hero-showcase-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;width:100%;height:100%;
-transform-style:preserve-3d;transform:rotateX(8deg) rotateY(-5deg);transition:transform 0.25s ease-out;}
-.hero-showcase-tile{position:relative;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);
-background:#0d1322;cursor:pointer;padding:0;transform-style:preserve-3d;
-transition:transform 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease;}
-.hero-showcase-tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
-.hero-showcase-tile:hover,.hero-showcase-tile.is-active{transform:translateZ(26px) scale(1.35);z-index:10;
-border-color:rgba(244,210,106,0.95);box-shadow:0 8px 20px rgba(0,0,0,0.65),0 0 12px rgba(212,175,55,0.45);}
-.hero-showcase-caption{position:absolute;left:10px;right:10px;bottom:8px;height:24px;display:flex;
-align-items:center;justify-content:center;gap:7px;padding:0 10px;border-radius:999px;
-background:rgba(9,13,24,0.88);border:1px solid rgba(212,175,55,0.35);color:#f4d26a;
-font-size:0.74rem;font-weight:600;letter-spacing:0.02em;white-space:nowrap;
-overflow:hidden;text-overflow:ellipsis;pointer-events:none;transform:translateZ(30px);}
-.hero-showcase-dot{width:6px;height:6px;border-radius:50%;background:#f4d26a;
-box-shadow:0 0 8px #f4d26a;flex-shrink:0;}
+    
+.hero-showcase-3d{position:relative;perspective:1000px;margin-bottom:14px;}
+.hero-showcase-stage{position:relative;width:100%;height:196px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(212,175,55,0.12),rgba(8,12,22,0.94));border:1.5px solid rgba(212,175,55,0.48);transform-style:preserve-3d;transform:rotateX(4deg) rotateY(-3deg);transition:transform 0.35s ease,box-shadow 0.35s ease,border-color 0.35s ease;box-shadow:0 14px 32px rgba(0,0,0,0.55),0 0 22px rgba(212,175,55,0.2),inset 0 0 24px rgba(0,0,0,0.45);}
+.hero-showcase-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(180deg,rgba(6,13,25,0.04) 0%,rgba(6,13,25,0) 55%,rgba(6,13,25,0.48) 100%);}
+.hero-showcase-3d:hover .hero-showcase-stage{border-color:rgba(244,210,106,0.85);box-shadow:0 18px 36px rgba(0,0,0,0.65),0 0 28px rgba(244,210,106,0.34),inset 0 0 24px rgba(0,0,0,0.35);}
+.hero-showcase-slides{position:relative;width:100%;height:100%;}
+.hero-showcase-slide{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#0d1322;cursor:pointer;opacity:0;transform:scale(1.04) translateZ(-12px);transition:opacity 0.65s ease,transform 0.75s cubic-bezier(0.22,1,0.36,1);pointer-events:none;z-index:1;}
+.hero-showcase-slide.is-active{opacity:1;transform:scale(1) translateZ(0);pointer-events:auto;z-index:2;}
+.hero-showcase-slide img{width:100%;height:100%;object-fit:cover;display:block;}
+.hero-showcase-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:28px;height:28px;border-radius:50%;border:1px solid rgba(244,210,106,0.45);background:rgba(8,12,22,0.75);color:#f4d26a;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0.82;transition:opacity 0.25s ease,background 0.25s ease,transform 0.25s ease;}
+.hero-showcase-nav:hover{opacity:1;background:rgba(212,175,55,0.24);transform:translateY(-50%) scale(1.08);}
+.hero-showcase-prev{left:8px;}.hero-showcase-next{right:8px;}
+.hero-showcase-counter{position:absolute;top:8px;right:10px;z-index:4;padding:2px 8px;border-radius:999px;background:rgba(8,12,22,0.78);border:1px solid rgba(244,210,106,0.38);color:#f4d26a;font-size:0.68rem;font-weight:700;letter-spacing:0.04em;pointer-events:none;}
+.hero-showcase-caption{margin:10px auto 0;padding:5px 12px;border-radius:999px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.35);display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.75rem;color:#f4d26a;font-weight:700;letter-spacing:0.03em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background 0.25s ease,border-color 0.25s ease;}
+.hero-showcase-caption:hover{background:rgba(212,175,55,0.2);border-color:rgba(244,210,106,0.65);}
+.hero-showcase-dot{width:7px;height:7px;border-radius:50%;background:#f4d26a;box-shadow:0 0 8px #f4d26a;flex-shrink:0;}
+@media(max-width:600px){.hero-showcase-stage{height:180px;}}
+
 
     .hero-cube-card h3 {
       font-size: 1rem;
@@ -2078,8 +2076,8 @@ box-shadow:0 0 8px #f4d26a;flex-shrink:0;}
           <div class="orbit-ring inner"></div>
           <div class="hero-cube-card" id="hero-cube">
             <div class="hero-showcase-3d" id="hero-showcase-3d" aria-label="Interactive 3D showcase of all services">
-<div class="hero-showcase-grid" id="hero-showcase-grid"></div>
-<div class="hero-showcase-caption"><span class="hero-showcase-dot"></span>
+<div class="hero-showcase-stage" id="hero-showcase-stage"><div class="hero-showcase-slides" id="hero-showcase-slides"></div><button type="button" class="hero-showcase-nav hero-showcase-prev" id="hero-showcase-prev" aria-label="Previous service">&#8249;</button><button type="button" class="hero-showcase-nav hero-showcase-next" id="hero-showcase-next" aria-label="Next service">&#8250;</button><span class="hero-showcase-counter" id="hero-showcase-counter"></span></div>
+<div class="hero-showcase-caption" id="hero-showcase-caption"><span class="hero-showcase-dot"></span>
 <span id="hero-showcase-label">All Services · Hover or click any tile</span></div></div>
             <h3>Global Technology Service Centre</h3>
             <p>Interactive 3D Service Catalogue · Verified Offerings</p>
@@ -4278,36 +4276,48 @@ box-shadow:0 0 8px #f4d26a;flex-shrink:0;}
       `).join("");
     }
 
-  (function(){const g=document.getElementById("hero-showcase-grid");
-const l=document.getElementById("hero-showcase-label");
-const w=document.getElementById("hero-showcase-3d");
-if(!g||typeof IMG_MAP!=="object")return;const m=new Map();
-if(typeof SERVICES!=="undefined")SERVICES.forEach(s=>{
-if(s&&s.image&&!m.has(s.image))m.set(s.image,s);});
-const fmt=k=>k.replace(/^(corp|repo)_/,"").replace(/_/g," ");
-const entries=Object.entries(IMG_MAP).filter(([,v])=>v);
-const tiles=[];let idx=0,hov=false;
-const setAct=i=>{tiles.forEach((t,k)=>
-t.classList.toggle("is-active",k===i));
-if(tiles[i]&&l)l.textContent=tiles[i].dataset.label;};
-entries.forEach(([k,src],i)=>{const s=m.get(src);
-const lbl=s?(s.title+" · "+s.category):fmt(k);
-const b=document.createElement("button");b.type="button";
-b.className="hero-showcase-tile";b.dataset.label=lbl;b.title=lbl;
-const im=document.createElement("img");im.src=src;im.alt=lbl;
-b.appendChild(im);b.onmouseenter=()=>{hov=true;idx=i;setAct(i);};
-b.onfocus=b.onmouseenter;b.onclick=()=>{if(s)
-openServiceDetail(s.id);else location.hash="#catalog";};
-g.appendChild(b);tiles.push(b);});
-if(tiles.length){setAct(0);if(w){
-w.onmouseleave=()=>{hov=false;g.style.transform="";};
-w.onmousemove=e=>{const r=w.getBoundingClientRect();
-const ry=((e.clientX-r.left)/r.width-0.5)*16;
-const rx=(0.5-(e.clientY-r.top)/r.height)*14;
-g.style.transform="rotateX("+(8+rx).toFixed(1)+"deg) "+
-"rotateY("+(-5+ry).toFixed(1)+"deg)";};}
-setInterval(()=>{if(!hov){idx=(idx+1)%tiles.length;
-setAct(idx);}},2400);}})();
+  
+    (function(){const st=document.getElementById("hero-showcase-stage");
+    const sl=document.getElementById("hero-showcase-slides");
+    const l=document.getElementById("hero-showcase-label");
+    const cap=document.getElementById("hero-showcase-caption");
+    const c=document.getElementById("hero-showcase-counter");
+    const prev=document.getElementById("hero-showcase-prev");
+    const next=document.getElementById("hero-showcase-next");
+    const w=document.getElementById("hero-showcase-3d");
+    if(!st||!sl||typeof IMG_MAP!=="object")return;const m=new Map();
+    if(typeof SERVICES!=="undefined")SERVICES.forEach(s=>{
+    if(s&&s.image&&!m.has(s.image))m.set(s.image,s);});
+    const fmt=k=>k.replace(/^(corp|repo)_/,"").replace(/_/g," ");
+    const entries=Object.entries(IMG_MAP).filter(([,v])=>v);
+    const slides=[];let idx=0,hov=false;
+    const goTo=i=>{const s=slides[i]&&slides[i].svc;
+    if(s)openServiceDetail(s.id);else location.hash="#catalog";};
+    const setAct=i=>{if(!slides.length)return;
+    idx=(i+slides.length)%slides.length;
+    slides.forEach((o,k)=>o.el.classList.toggle("is-active",k===idx));
+    if(l)l.textContent=slides[idx].lbl;
+    if(c)c.textContent=(idx+1)+" / "+slides.length;};
+    entries.forEach(([k,src])=>{const s=m.get(src);
+    const lbl=s?(s.title+" · "+s.category):fmt(k);
+    const b=document.createElement("button");b.type="button";
+    b.className="hero-showcase-slide";b.title=lbl;
+    const im=document.createElement("img");im.src=src;im.alt=lbl;
+    b.appendChild(im);b.onclick=()=>goTo(idx);
+    sl.appendChild(b);slides.push({el:b,lbl,svc:s});});
+    if(slides.length){setAct(0);
+    if(prev)prev.onclick=e=>{e.stopPropagation();setAct(idx-1);};
+    if(next)next.onclick=e=>{e.stopPropagation();setAct(idx+1);};
+    if(cap)cap.onclick=()=>goTo(idx);
+    if(w){w.onmouseenter=()=>{hov=true;};
+    w.onmouseleave=()=>{hov=false;st.style.transform="";};
+    w.onmousemove=e=>{const r=w.getBoundingClientRect();
+    const ry=((e.clientX-r.left)/r.width-0.5)*14;
+    const rx=(0.5-(e.clientY-r.top)/r.height)*12;
+    st.style.transform="rotateX("+(4+rx).toFixed(1)+"deg) "+
+    "rotateY("+(-3+ry).toFixed(1)+"deg)";};}
+    setInterval(()=>{if(!hov)setAct(idx+1);},2600);}})();
+
 
   renderHeaderAndFooter();
     renderFilters();
