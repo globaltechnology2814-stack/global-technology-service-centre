@@ -4317,82 +4317,101 @@
     renderServices();
   </script>
 <script>
-(() => {
-  const c = document.getElementById("bg-3d-canvas");
-  if (!c) return;
-  const x = c.getContext("2d");
-  if (!x) return;
-  c.style.pointerEvents = "none";
-  c.style.zIndex = "0";
-  let w = 0, h = 0, dpr = 1;
-  function rs() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth; h = window.innerHeight;
-    c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
-    c.style.width = w + "px"; c.style.height = h + "px";
-    x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  rs(); window.addEventListener("resize", rs, { passive: true });
-  const src = (typeof services !== "undefined" && Array.isArray(services) && services.length) ? services : [];
-  const rawTitles = src.length ? src.map((s) => String((s && (s.title || s.name)) || "").trim()).filter(Boolean) : ["ELECTRICAL","PLUMBING","EV CHARGER","DUCT & VENTILATION","AC INSTALLATION","CCTV & LAN","MARBLE POLISHING"];
-  const labels = rawTitles.map((name, i) => String(i + 1).padStart(2, "0") + " · " + name.toUpperCase());
-  let nextIdx = 0;
-  const takeLabel = () => { const l = labels[nextIdx % labels.length]; nextIdx = (nextIdx + 1) % labels.length; return l; };
-  const COUNT = Math.min(22, Math.max(14, labels.length));
-  const lanes = Array.from({ length: COUNT }, (_, i) => { const a = (i / COUNT) * Math.PI * 2; const r = 0.55 + (i % 4) * 0.34; return { x: Math.cos(a) * r * 1.35, y: Math.sin(a) * r * 0.92, z: 0.9 + (i / COUNT) * 9.2, speed: 0.58 + (i % 5) * 0.11, tail: 1.2 + (i % 3) * 0.45, phase: i * 0.73, bendX: (i % 2 === 0 ? 1 : -1) * (0.08 + (i % 3) * 0.04), bendY: (i % 3 === 0 ? -1 : 1) * (0.05 + (i % 4) * 0.03), label: takeLabel() }; });
-  const routes = Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2 + 0.2; return { ax: Math.cos(a) * 1.9, ay: Math.sin(a) * 1.25, bx: Math.cos(a + 0.55) * 0.52, by: Math.sin(a + 0.55) * 0.38, pulse: (i * 0.13) % 1, speed: 0.14 + (i % 4) * 0.03 }; });
-  const pts = Array.from({ length: 56 }, () => ({ x: (Math.random() - 0.5) * 3.2, y: (Math.random() - 0.5) * 2.2, z: Math.random() * 10 + 0.4, s: Math.random() * 1.4 + 0.5, v: Math.random() * 0.5 + 0.35 }));
-  const proj = (px, py, pz, cx, cy, sc) => { const f = sc / Math.max(pz, 0.18); return [cx + px * f, cy + py * f, f]; };
-  let lastT = 0;
-  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function draw(now) {
-    const t = now * 0.001; const dt = lastT ? Math.min(t - lastT, 0.05) : 0.016; lastT = t;
-    const cx = w * 0.5; const cy = h * 0.48; const sc = Math.min(w, h) * 0.62;
-    x.fillStyle = "#030407"; x.fillRect(0, 0, w, h);
-    const cg = x.createRadialGradient(cx, cy, 4, cx, cy, Math.max(w, h) * 0.62);
-    cg.addColorStop(0, "rgba(240, 212, 148, 0.11)"); cg.addColorStop(0.32, "rgba(199, 164, 106, 0.045)"); cg.addColorStop(1, "rgba(3, 4, 7, 0.96)");
-    x.fillStyle = cg; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < routes.length; i++) {
-      const r = routes[i]; if (!reducedMotion) r.pulse = (r.pulse + dt * r.speed) % 1;
-      const pF = proj(r.ax, r.ay, 9.8, cx, cy, sc); const pM = proj((r.ax + r.bx) * 0.52, r.ay * 0.55, 4.8, cx, cy, sc); const pN = proj(r.bx, r.by, 1.15, cx, cy, sc);
-      x.beginPath(); x.moveTo(pF[0], pF[1]); x.lineTo(pM[0], pM[1]); x.lineTo(pN[0], pN[1]); x.strokeStyle = "rgba(212, 175, 104, 0.085)"; x.lineWidth = 1; x.stroke();
-      const pp = proj(r.ax + (r.bx - r.ax) * r.pulse, r.ay + (r.by - r.ay) * r.pulse, 9.8 - r.pulse * 8.65, cx, cy, sc);
-      x.beginPath(); x.arc(pp[0], pp[1], 1.8, 0, Math.PI * 2); x.fillStyle = "rgba(246, 218, 150, 0.35)"; x.fill();
+  (() => {
+    const canvas = document.getElementById("bg-3d-canvas");
+    if (!canvas) return;
+    const x = canvas.getContext("2d");
+    if (!x) return;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rawTitles = (typeof services !== "undefined" && Array.isArray(services) && services.length)
+      ? services.map((s) => s.title)
+      : ["Appliance Repair", "Refrigerator Service", "Washing Machine Repair", "AC Repair & Service", "Microwave Oven Repair"];
+    const labels = rawTitles.map((name, i) => String(i + 1).padStart(2, "0") + " \u00b7 " + name.toUpperCase());
+    let w = 0, h = 0, dpr = 1;
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + "px"; canvas.style.height = h + "px";
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize(); window.addEventListener("resize", resize);
+    const pts = Array.from({ length: 42 }, () => ({ x: (Math.random() - 0.5) * 3.0, y: (Math.random() - 0.5) * 2.0, z: 0.6 + Math.random() * 9.5, v: 0.28 + Math.random() * 0.45, s: 0.8 + Math.random() * 1.4 }));
+    const proj = (px, py, pz, cx, cy, sc) => { const f = sc / Math.max(pz, 0.18); return [cx + px * f, cy + py * f, f]; };
+    const createRoute = (idx) => { const ang = idx * 2.39996; return { label: labels[idx % labels.length], z: 9.2, zStart: 9.2, zEnd: 0.45, speed: 1.65, x: Math.cos(ang) * 0.82, y: Math.sin(ang) * 0.46, bendX: Math.sin(ang * 1.7) * 0.28, bendY: Math.cos(ang * 1.3) * 0.18, phase: idx * 0.75 }; };
+    let routeIdx = 0;
+    let activeRoute = createRoute(routeIdx);
+    let last = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const t = now * 0.001;
+      const cx = w * 0.5, cy = h * 0.5;
+      const sc = Math.min(w, h) * 0.52;
+      x.clearRect(0, 0, w, h);
+      const bg = x.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.78);
+      bg.addColorStop(0, "rgba(18, 22, 32, 0.96)");
+      bg.addColorStop(0.55, "rgba(8, 10, 16, 0.98)");
+      bg.addColorStop(1, "rgba(4, 5, 9, 1)");
+      x.fillStyle = bg;
+      x.fillRect(0, 0, w, h);
+      const cg = x.createRadialGradient(cx, cy, 0, cx, cy, sc * 0.42);
+      cg.addColorStop(0, "rgba(218, 179, 102, 0.10)");
+      cg.addColorStop(0.55, "rgba(218, 179, 102, 0.03)");
+      cg.addColorStop(1, "rgba(218, 179, 102, 0)");
+      x.fillStyle = cg;
+      x.fillRect(0, 0, w, h);
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        if (!reducedMotion) { p.z -= dt * p.v; if (p.z < 0.35) { p.z = 10.2; p.x = (Math.random() - 0.5) * 3.0; p.y = (Math.random() - 0.5) * 2.0; } }
+        const sp = proj(p.x, p.y, p.z, cx, cy, sc);
+        if (sp[0] < -20 || sp[0] > w + 20 || sp[1] < -20 || sp[1] > h + 20) continue;
+        const a = Math.max(0, Math.min(0.32, (1 - p.z / 10.5) * 0.34));
+        x.beginPath(); x.arc(sp[0], sp[1], p.s * (0.6 + (1 - p.z / 10.5) * 0.6), 0, Math.PI * 2);
+        x.fillStyle = `rgba(232, 196, 122, ${a.toFixed(3)})`; x.fill();
+      }
+      if (!reducedMotion) { activeRoute.z -= dt * activeRoute.speed; if (activeRoute.z < activeRoute.zEnd) { routeIdx = (routeIdx + 1) % labels.length; activeRoute = createRoute(routeIdx); } }
+      const progress = Math.max(0, Math.min(1, (activeRoute.zStart - activeRoute.z) / (activeRoute.zStart - activeRoute.zEnd)));
+      const alpha = Math.max(0, Math.min(0.95, Math.min(1, progress / 0.14) * Math.min(1, (1 - progress) / 0.18)));
+      if (alpha > 0.01) {
+        const zHead = activeRoute.z, zTail = Math.min(10.6, zHead + 4.4), segs = 16, pathPts = [];
+        for (let s = 0; s <= segs; s++) {
+          const u = s / segs, pz = zTail + (zHead - zTail) * u;
+          const px = activeRoute.x * (0.28 + 0.72 * u) + Math.sin(t * 0.65 + activeRoute.phase + u * 2.1) * activeRoute.bendX * u;
+          const py = activeRoute.y * (0.28 + 0.72 * u) + Math.cos(t * 0.55 + activeRoute.phase + u * 1.8) * activeRoute.bendY * u;
+          pathPts.push(proj(px, py, pz, cx, cy, sc));
+        }
+        x.save(); x.lineCap = "round"; x.lineJoin = "round";
+        for (let s = 0; s < pathPts.length - 1; s++) {
+          const u = (s + 1) / segs, sa = alpha * (0.12 + 0.88 * u * u);
+          x.beginPath(); x.moveTo(pathPts[s][0], pathPts[s][1]); x.lineTo(pathPts[s + 1][0], pathPts[s + 1][1]);
+          x.strokeStyle = `rgba(218, 179, 102, ${(sa * 0.28).toFixed(3)})`; x.lineWidth = 4.5 * (0.4 + 0.6 * u); x.stroke();
+          x.beginPath(); x.moveTo(pathPts[s][0], pathPts[s][1]); x.lineTo(pathPts[s + 1][0], pathPts[s + 1][1]);
+          x.strokeStyle = `rgba(246, 218, 150, ${(sa * 0.92).toFixed(3)})`; x.lineWidth = 1.6 * (0.45 + 0.55 * u); x.stroke();
+        }
+        x.restore();
+        const pH = pathPts[pathPts.length - 1], pulseR = 3.2 + Math.min(4.5, (1 - progress) * 1.2 + progress * 3.5);
+        const hg = x.createRadialGradient(pH[0], pH[1], 0, pH[0], pH[1], pulseR * 3.6);
+        hg.addColorStop(0, `rgba(255, 232, 172, ${(alpha * 0.95).toFixed(3)})`);
+        hg.addColorStop(0.45, `rgba(222, 184, 108, ${(alpha * 0.42).toFixed(3)})`);
+        hg.addColorStop(1, "rgba(222, 184, 108, 0)");
+        x.fillStyle = hg; x.beginPath(); x.arc(pH[0], pH[1], pulseR * 3.6, 0, Math.PI * 2); x.fill();
+        x.beginPath(); x.arc(pH[0], pH[1], pulseR * 0.72, 0, Math.PI * 2); x.fillStyle = `rgba(255, 240, 196, ${alpha.toFixed(3)})`; x.fill();
+        const fs = Math.round(Math.max(10.5, Math.min(15.5, 10.5 + progress * 4.5)));
+        x.font = `600 ${fs}px "Plus Jakarta Sans", Inter, sans-serif`;
+        const tw = x.measureText(activeRoute.label).width, boxH = fs + 10, boxW = tw + 18, onR = pH[0] <= cx;
+        const bx = Math.max(12, Math.min(w - boxW - 12, onR ? pH[0] + 14 : pH[0] - 14 - boxW));
+        const by = Math.max(12, Math.min(h - boxH - 12, pH[1] - boxH * 0.5));
+        x.beginPath(); x.moveTo(pH[0], pH[1]); x.lineTo(onR ? bx : bx + boxW, pH[1]);
+        x.strokeStyle = `rgba(229, 193, 122, ${(alpha * 0.65).toFixed(3)})`; x.lineWidth = 1.1; x.stroke();
+        x.fillStyle = `rgba(5, 7, 12, ${(alpha * 0.78).toFixed(3)})`; x.fillRect(bx, by, boxW, boxH);
+        x.strokeStyle = `rgba(222, 184, 108, ${(alpha * 0.58).toFixed(3)})`; x.lineWidth = 0.9; x.strokeRect(bx, by, boxW, boxH);
+        x.fillStyle = `rgba(245, 218, 156, ${alpha.toFixed(3)})`; x.textBaseline = "middle"; x.fillText(activeRoute.label, bx + 9, by + boxH * 0.5 + 0.5);
+      }
+      if (!reducedMotion) requestAnimationFrame(draw);
     }
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      if (!reducedMotion) { p.z -= dt * p.v; if (p.z < 0.3) { p.z = 10.2; p.x = (Math.random() - 0.5) * 3.2; p.y = (Math.random() - 0.5) * 2.2; } }
-      const sp = proj(p.x, p.y, p.z, cx, cy, sc);
-      if (sp[0] < -20 || sp[0] > w + 20 || sp[1] < -20 || sp[1] > h + 20) continue;
-      const a = Math.max(0, Math.min(0.42, (1 - p.z / 10.5) * 0.45));
-      x.beginPath(); x.arc(sp[0], sp[1], p.s * (0.6 + (1 - p.z / 10.5) * 0.7), 0, Math.PI * 2);
-      x.fillStyle = `rgba(232, 196, 122, ${a.toFixed(3)})`; x.fill();
-    }
-    const ordered = lanes.slice().sort((a, b) => b.z - a.z);
-    for (let i = 0; i < ordered.length; i++) {
-      const st = ordered[i];
-      if (!reducedMotion) { st.z -= dt * st.speed; if (st.z < 0.45) { st.z = 9.8 + Math.random() * 0.8; st.label = takeLabel(); } }
-      const hX = st.x + Math.sin(t * 0.45 + st.phase) * st.bendX; const hY = st.y + Math.cos(t * 0.38 + st.phase) * st.bendY;
-      const pH = proj(hX, hY, st.z, cx, cy, sc); const pE = proj(hX * 1.06, hY * 1.04, st.z + st.tail * 0.45, cx, cy, sc); const pT = proj(hX * 1.12, hY * 1.08, st.z + st.tail, cx, cy, sc);
-      const df = Math.min(1, Math.max(0, (st.z - 0.45) / 1.1)) * Math.min(1, Math.max(0, (10.2 - st.z) / 2.4));
-      const alpha = df * 0.52; if (alpha <= 0.02) continue;
-      const lg = x.createLinearGradient(pT[0], pT[1], pH[0], pH[1]);
-      lg.addColorStop(0, "rgba(212, 175, 104, 0)"); lg.addColorStop(0.5, `rgba(218, 182, 110, ${(alpha * 0.45).toFixed(3)})`); lg.addColorStop(1, `rgba(248, 221, 156, ${(alpha * 0.9).toFixed(3)})`);
-      x.beginPath(); x.moveTo(pT[0], pT[1]); x.lineTo(pE[0], pE[1]); x.lineTo(pH[0], pH[1]); x.strokeStyle = lg; x.lineWidth = Math.max(0.8, Math.min(2.1, pH[2] * 0.0042)); x.stroke();
-      x.beginPath(); x.arc(pH[0], pH[1], Math.max(1.6, Math.min(3.4, pH[2] * 0.007)), 0, Math.PI * 2); x.fillStyle = `rgba(250, 228, 170, ${(alpha * 0.95).toFixed(3)})`; x.fill();
-      const fs = Math.round(Math.max(9.5, Math.min(13.5, 8.5 + (1 - st.z / 10.5) * 5)));
-      x.font = `600 ${fs}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
-      const tw = x.measureText(st.label).width; const boxH = fs + 8; const boxW = tw + 14;
-      const onR = pH[0] <= cx; const bx = onR ? pH[0] + 10 : pH[0] - 10 - boxW; const by = pH[1] - boxH * 0.5;
-      x.beginPath(); x.moveTo(pH[0], pH[1]); x.lineTo(onR ? bx : bx + boxW, pH[1]); x.strokeStyle = `rgba(229, 193, 122, ${(alpha * 0.55).toFixed(3)})`; x.lineWidth = 1; x.stroke();
-      x.fillStyle = `rgba(5, 7, 12, ${(df * 0.56).toFixed(3)})`; x.fillRect(bx, by, boxW, boxH);
-      x.strokeStyle = `rgba(222, 184, 108, ${(alpha * 0.42).toFixed(3)})`; x.lineWidth = 0.75; x.strokeRect(bx, by, boxW, boxH);
-      x.fillStyle = `rgba(245, 218, 156, ${(alpha * 0.95).toFixed(3)})`; x.textBaseline = "middle"; x.fillText(st.label, bx + 7, pH[1] + 0.5);
-    }
-    if (!reducedMotion) requestAnimationFrame(draw);
-  }
-  requestAnimationFrame(draw);
-})();
+    requestAnimationFrame(draw);
+  })();
 </script>
 </body>
 </html>
