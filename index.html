@@ -114,10 +114,16 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0;
+      gap: 8px;
       flex: 0 1 auto;
       min-width: 0;
       max-width: 100%;
+    }
+
+    .brand > span:last-child {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
     }
 
     .brand-mark-3d {
@@ -210,7 +216,6 @@
         border-radius: 14px;
       }
       .brand { flex: 1 1 0%; min-width: 0; gap: 6px; }
-      .brand > span:last-child { min-width: 0; flex: 1 1 auto; overflow: hidden; }
       .brand-mark-3d { min-width: 46px; height: 30px; padding: 0 7px; font-size: 0.72rem; letter-spacing: 0.05em; border-radius: 9px; }
       .brand-title { white-space: nowrap; font-size: clamp(0.5rem, 2.55vw, 0.78rem); letter-spacing: 0.01em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
       .nav-menu-toggle { display: inline-flex; width: 32px; height: 32px; font-size: 1.15rem; }
