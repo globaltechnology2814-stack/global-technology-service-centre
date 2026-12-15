@@ -455,14 +455,6 @@
       transform: translateZ(12px);
     }
 
-    .hero-service-count {
-      display: block;
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-variant-numeric: tabular-nums;
-    }
-
     @keyframes heroFloat {
       0%, 100% { transform: rotateY(-10deg) rotateX(6deg) translateY(0px); }
       50% { transform: rotateY(-4deg) rotateX(2deg) translateY(-10px); }
@@ -2074,7 +2066,6 @@
             <img class="hero-service-image" id="hero-service-image" src="" alt="" />
             <h3 id="hero-service-title"></h3>
             <p id="hero-service-description"></p>
-            <span class="hero-service-count" id="hero-service-count"></span>
           </div>
         </div>
       </div>
@@ -3219,7 +3210,6 @@
       document.getElementById('hero-service-image').alt = service.title;
       document.getElementById('hero-service-title').textContent = service.title;
       document.getElementById('hero-service-description').textContent = service.category;
-      document.getElementById('hero-service-count').textContent = `${heroServiceIdx + 1} / ${services.length}`;
     }
 
     renderHeroService();
