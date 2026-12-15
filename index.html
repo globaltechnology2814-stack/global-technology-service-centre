@@ -1900,14 +1900,6 @@
       border-radius: 50px;
       margin-bottom: 16px;
     }
-    #technical-hub-section .hub-header h2 {
-      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-      font-weight: 700;
-      margin-bottom: 10px;
-      background: linear-gradient(90deg, #fff, var(--gold-light));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
     #technical-hub-section .hub-header .tagline {
       color: var(--gold);
       font-size: 1.1rem;
@@ -1993,15 +1985,6 @@
       color: var(--gold);
       font-size: 0.8rem;
     }
-    #technical-hub-section .hub-footer {
-      text-align: center;
-      margin-top: 42px;
-      padding-top: 25px;
-      border-top: 1px solid var(--border-gold);
-      color: var(--gold-light);
-      font-weight: 600;
-      letter-spacing: 0.5px;
-    }
 
   </style>
   <!-- Vercel Web Analytics -->
@@ -2030,13 +2013,9 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow">24/7 Enterprise &amp; Home Technical Hub</div>
           <h1>Enterprise &amp; Residential Technical Services.<br /><span class="gold-gradient">Engineered for Reliability. Built on Trust.</span></h1>
           <p class="hero-copy">
             Explore our complete technical service division, delivering professional solutions for corporate, commercial, industrial, and residential properties — from electrical, plumbing, HVAC, CCTV, and EV charger installations to appliance repairs, networking, tiling, fabrication, and architectural stone restoration.
-          </p>
-          <p class="hero-copy" style="margin-top:-12px;color:var(--gold-bright);font-weight:600;">
-            One Destination. Complete Technical Solutions.
           </p>
           <div class="hero-actions">
             <a class="btn-3d btn-gold" href="#services">Explore services ↓</a>
@@ -2221,12 +2200,11 @@
       </div>
     </section>
 
-    <section class="section" id="technical-hub-section" aria-label="24/7 Enterprise and Home Technical Hub">
+    <section class="section" id="technical-hub-section" aria-label="Technical service divisions">
       <div class="hub-container">
         <header class="hub-header" id="hero-section"></header>
         <div class="filter-bar" id="filter-bar"></div>
         <div class="services-grid" id="services-grid"></div>
-        <div class="hub-footer" id="hub-footer"></div>
       </div>
     </section>
 
@@ -4181,10 +4159,8 @@
     // ==========================================
     const siteConfig = {
       badge: "24/7 Support • Corporate & Residential",
-      title: "24/7 Enterprise & Home Technical Hub",
       tagline: "Enterprise & Residential Technical Services. Engineered for Reliability. Built on Trust.",
-      description: "Explore our complete technical service division, delivering professional solutions for corporate, commercial, industrial, and residential properties — from electrical, plumbing, HVAC, CCTV, and EV charger installations to appliance repairs, networking, tiling, fabrication, and architectural stone restoration.",
-      footerText: "One Destination. Complete Technical Solutions."
+      description: "Explore our complete technical service division, delivering professional solutions for corporate, commercial, industrial, and residential properties — from electrical, plumbing, HVAC, CCTV, and EV charger installations to appliance repairs, networking, tiling, fabrication, and architectural stone restoration."
     };
 
     const serviceDivisions = [
@@ -4225,17 +4201,12 @@
     // ==========================================
     function renderHeaderAndFooter() {
       const heroEl = document.getElementById("hero-section");
-      const footerEl = document.getElementById("hub-footer");
       if (heroEl) {
         heroEl.innerHTML = `
           <span class="badge">${siteConfig.badge}</span>
-          <h2>${siteConfig.title}</h2>
           <div class="tagline">${siteConfig.tagline}</div>
           <p>${siteConfig.description}</p>
         `;
-      }
-      if (footerEl) {
-        footerEl.textContent = siteConfig.footerText;
       }
     }
 
