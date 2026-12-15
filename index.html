@@ -416,8 +416,8 @@
     }
 
     .hero-cube-card {
-      width: 280px;
-      padding: 26px 22px;
+      width: min(360px, 100%);
+      padding: 18px;
       border-radius: 24px;
       background: linear-gradient(155deg, rgba(22, 29, 44, 0.94), rgba(9, 12, 19, 0.97));
       border: 1px solid rgba(240, 212, 148, 0.3);
@@ -431,6 +431,17 @@
       animation: heroFloat 5.5s ease-in-out infinite;
     }
 
+    .hero-service-image {
+      display: block;
+      width: 100%;
+      height: 190px;
+      margin-bottom: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(240, 212, 148, 0.3);
+      border-radius: 14px;
+      transform: translateZ(24px);
+    }
+
     .hero-cube-card h3 {
       font-size: 1rem;
       color: var(--gold-bright);
@@ -442,6 +453,26 @@
       font-size: 0.76rem;
       color: var(--muted);
       transform: translateZ(12px);
+    }
+
+    .hero-service-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      transform: translateZ(12px);
+    }
+
+    .hero-service-controls .btn-3d {
+      padding: 7px 12px;
+      font-size: 0.76rem;
+    }
+
+    .hero-service-count {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
     }
 
     @keyframes heroFloat {
@@ -2048,12 +2079,18 @@
           </div>
         </div>
 
-        <div class="hero-stage" id="hero-stage" aria-label="Interactive 3D service hub emblem">
+        <div class="hero-stage" id="hero-stage" aria-label="All services image showcase">
           <div class="orbit-ring"></div>
           <div class="orbit-ring inner"></div>
           <div class="hero-cube-card" id="hero-cube">
-            <h3>Global Technology Service Centre</h3>
-            <p>Interactive 3D Service Catalogue · Verified Offerings</p>
+            <img class="hero-service-image" id="hero-service-image" src="" alt="" />
+            <h3 id="hero-service-title" aria-live="polite"></h3>
+            <p id="hero-service-description"></p>
+            <div class="hero-service-controls">
+              <button class="btn-3d btn-obsidian" id="hero-service-previous" type="button" aria-label="Show previous service">← Previous</button>
+              <span class="hero-service-count" id="hero-service-count" aria-live="polite"></span>
+              <button class="btn-3d btn-obsidian" id="hero-service-next" type="button" aria-label="Show next service">Next →</button>
+            </div>
           </div>
         </div>
       </div>
@@ -3189,6 +3226,29 @@
       image: IMG_MAP[r[4]],
       details: SERVICE_DETAILS[r[0]]
     }));
+
+    let heroServiceIdx = 0;
+
+    function renderHeroService() {
+      const service = services[heroServiceIdx];
+      document.getElementById('hero-service-image').src = service.image;
+      document.getElementById('hero-service-image').alt = service.title;
+      document.getElementById('hero-service-title').textContent = service.title;
+      document.getElementById('hero-service-description').textContent = service.category;
+      document.getElementById('hero-service-count').textContent = `${heroServiceIdx + 1} / ${services.length}`;
+    }
+
+    document.getElementById('hero-service-previous').addEventListener('click', () => {
+      heroServiceIdx = (heroServiceIdx - 1 + services.length) % services.length;
+      renderHeroService();
+    });
+
+    document.getElementById('hero-service-next').addEventListener('click', () => {
+      heroServiceIdx = (heroServiceIdx + 1) % services.length;
+      renderHeroService();
+    });
+
+    renderHeroService();
 
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
