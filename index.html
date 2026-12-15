@@ -455,21 +455,9 @@
       transform: translateZ(12px);
     }
 
-    .hero-service-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 14px;
-      transform: translateZ(12px);
-    }
-
-    .hero-service-controls .btn-3d {
-      padding: 7px 12px;
-      font-size: 0.76rem;
-    }
-
     .hero-service-count {
+      display: block;
+      margin-top: 8px;
       color: var(--muted);
       font-size: 0.76rem;
       font-variant-numeric: tabular-nums;
@@ -2079,18 +2067,14 @@
           </div>
         </div>
 
-        <div class="hero-stage" id="hero-stage" aria-label="All services image showcase">
+        <div class="hero-stage" id="hero-stage" aria-label="Automatic showcase of all service images">
           <div class="orbit-ring"></div>
           <div class="orbit-ring inner"></div>
           <div class="hero-cube-card" id="hero-cube">
             <img class="hero-service-image" id="hero-service-image" src="" alt="" />
-            <h3 id="hero-service-title" aria-live="polite"></h3>
+            <h3 id="hero-service-title"></h3>
             <p id="hero-service-description"></p>
-            <div class="hero-service-controls">
-              <button class="btn-3d btn-obsidian" id="hero-service-previous" type="button" aria-label="Show previous service">← Previous</button>
-              <span class="hero-service-count" id="hero-service-count" aria-live="polite"></span>
-              <button class="btn-3d btn-obsidian" id="hero-service-next" type="button" aria-label="Show next service">Next →</button>
-            </div>
+            <span class="hero-service-count" id="hero-service-count"></span>
           </div>
         </div>
       </div>
@@ -3238,17 +3222,13 @@
       document.getElementById('hero-service-count').textContent = `${heroServiceIdx + 1} / ${services.length}`;
     }
 
-    document.getElementById('hero-service-previous').addEventListener('click', () => {
-      heroServiceIdx = (heroServiceIdx - 1 + services.length) % services.length;
-      renderHeroService();
-    });
+    renderHeroService();
 
-    document.getElementById('hero-service-next').addEventListener('click', () => {
+    window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
       heroServiceIdx = (heroServiceIdx + 1) % services.length;
       renderHeroService();
-    });
-
-    renderHeroService();
+    }, 5000);
 
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
